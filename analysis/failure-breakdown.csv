@@ -1,0 +1,30 @@
+run,task,category,detail,mean_p,cost_over_bound,combined_score
+20261128-035215,wind-diaphragm-shear,no_deliverable,required sheets empty,,,0.0
+20261128-040524,seismic-diaphragm-shear,parsed_hard_fail,no hard-requirement set passed,0.14705882352941177,0.75,0.00865051903114187
+20261128-041149,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.2738095238095238,1.23,0.030102
+20261128-042151,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.10714285714285714,,0.004592
+20261128-045412,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.07142857142857141,0.94,0.002041
+20261128-053549,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.09523809523809523,1.13,0.003742
+20261128-054259,seismic-diaphragm-shear,parsed_hard_fail,no hard-requirement set passed,0.14705882352941177,0.75,0.00865051903114187
+20261128-055013,roof-deck-design,no_deliverable,file not written,,,0.0
+20261128-055541,seismic-diaphragm-shear,no_deliverable,required fields missing,,,0.0
+20261128-061523,roof-deck-design,no_deliverable,"graded invalid, no reason given",,,0.0
+20261128-062036,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.07142857142857141,1.11,0.002041
+20261128-063116,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.16666666666666666,1.13,0.011224
+20261128-105840,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.16666666666666666,1.02,0.011224
+20261128-110737,seismic-diaphragm-shear,no_deliverable,required fields missing,,,0.0
+20261129-094250,division-26-specifications,no_deliverable,no output within call budget,,,0.0
+20261129-095515,cooling-water-flush-plan,no_deliverable,"graded invalid, no reason given",,,0.0
+20261129-100547,heat-rejection-life-cycle-cost,no_deliverable,"graded invalid, no reason given",,,0.0
+20261129-103203,division-26-specifications,parsed_hard_fail,no hard-requirement set passed,0.1261,,0.003743
+20261129-104323,cooling-water-flush-plan,parsed_hard_fail,no hard-requirement set passed,,,0.006366
+20261129-105510,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.11309523809523808,0.94,0.005187
+20261129-111625,division-26-specifications,parsed_hard_fail,no hard-requirement set passed,0.0,,0.0
+20261129-112508,heat-rejection-life-cycle-cost,no_deliverable,"graded invalid, no reason given",,,0.0
+20261130-080447,cooling-water-flush-plan,parsed_hard_fail,no hard-requirement set passed,,,0.003299
+20261130-080900,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.07142857142857141,0.94,0.002041
+20261130-081913,seismic-diaphragm-shear,parsed_hard_fail,no hard-requirement set passed,0.14705882352941177,0.75,0.00865051903114187
+20261130-083116,roof-deck-design,no_deliverable,other parse error,,,0.0
+20261130-084015,division-26-specifications,parsed_hard_fail,no hard-requirement set passed,0.0,,0.0
+20261130-084830,seismic-diaphragm-shear,parsed_hard_fail,no hard-requirement set passed,0.17647058823529413,0.75,0.012456747404844296
+20261130-133425,roof-deck-design,parsed_hard_fail,no hard-requirement set passed,0.07142857142857141,,0.002041

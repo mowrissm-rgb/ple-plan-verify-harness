@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-11-30T13:56:12Z",
+  "harness": {
+    "name": "plan-verify",
+    "model_api": "gemini/gemini-3.5-flash",
+    "tree": "d33c2ef4f2ead44ebb09da120f6d6b479c64a94c073316fcb84938992fad54a4",
+    "files": {
+      ".gitattributes": "100644 6313b56c57848efce05faa7aa7e901ccfc2886ea",
+      ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 9dc6428ddd9d2822d70477e4ff7c8bf466e150f8",
+      "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
+      "serve.py": "100644 641aa828b44e2f374b1e16a066b92ae0a6c36fbb",
+      "submission.yaml": "100644 297792d3807f8a19c3a0b0900807a3dff39e81da",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
+    },
+    "commit": null,
+    "dirty": false
+  },
+  "tasks": {
+    "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "plan-verify-20261128-035215",
+      "trial": "wind-diaphragm-shear__QyHRRTr",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "4956977b0de197213acbcfbd8023717c18bdb21c9fe3b0846a7765a7614e2e1a",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "90509a636b40b0639ea512384a52657c35e8a2dd"
+      },
+      "final_message": "93e045e66aa5cad4f5a179102e2a974f5ecd9675",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "plan-verify-20261129-112508",
+      "trial": "heat-rejection-life-cycle-cost__W7HWKGQ",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "ebc6e606ed91b35be3594b9d5e1126859aa4da837fef4dc7240b954b8399e8de",
+      "files": {
+        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "43798d6bf797a26421b54aa2fdfee946d509e923"
+      },
+      "final_message": "5c423e589449e17e4dca974e7a8209218d6dd2df",
+      "deleted": [],
+      "skipped": []
+    },
+    "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "plan-verify-20261130-080447",
+      "trial": "cooling-water-flush-plan__4rm4pbZ",
+      "ended": "ok",
+      "reward": 0.033333,
+      "tree": "ebc6e606ed91b35be3594b9d5e1126859aa4da837fef4dc7240b954b8399e8de",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "e35122299b4e8fbd2e8a390ea34fd2609fef38c7"
+      },
+      "final_message": "a616d770bac2be6eea0b56d8d7fc014fe97996f1",
+      "deleted": [],
+      "skipped": []
+    },
+    "division-26-specifications": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "plan-verify-20261130-084015",
+      "trial": "division-26-specifications__xbPSXwN",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "28a1b4e6837261fc0db8e31ff3504012f18acca8027c69bbf863fc3533ef7bd4",
+      "files": {
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "b7d426f6945416ba20f7a95d297534c07c38cf8d"
+      },
+      "final_message": "68658a289206e6da7979fea902920546b21a8dd9",
+      "deleted": [],
+      "skipped": []
+    },
+    "seismic-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "plan-verify-20261130-084830",
+      "trial": "seismic-diaphragm-shear__eWhFaU9",
+      "ended": "ok",
+      "reward": 0.070588,
+      "tree": "28a1b4e6837261fc0db8e31ff3504012f18acca8027c69bbf863fc3533ef7bd4",
+      "files": {
+        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "5684fcd7cc545549b0da0bdf75e64ff6bf0b3691"
+      },
+      "final_message": "8f0ffa45f5a812b1aad24f92862a817381c78548",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "plan-verify-20261130-133425",
+      "trial": "roof-deck-design__Kx9BSti",
+      "ended": "ok",
+      "reward": 0.028571,
+      "tree": "d33c2ef4f2ead44ebb09da120f6d6b479c64a94c073316fcb84938992fad54a4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "ac8c8ad9169d370e68def671875430d2d909d386"
+      },
+      "final_message": "4523ff4d5b73960d80e740868ec26456dda70c56",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
