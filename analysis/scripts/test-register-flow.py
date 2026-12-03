@@ -33,6 +33,8 @@ class Session:
     async def usage(self, *a): pass
     checks = 0
     async def exec(self, c):
+        if "--snapshot" in c:
+            return {"exit_code": 0, "output": "snapshot: 0 files"}
         if "prefinish_check" in c:
             Session.checks += 1
             # first check reports a problem (forces the repair round), later ones are clean

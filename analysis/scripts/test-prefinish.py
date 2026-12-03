@@ -24,8 +24,8 @@ def office(kind):  # a real zip container, no content
     return b.getvalue()
 
 cases = {
-  "no output dir": (None, False, "no output/ folder"),
-  "empty output": ({}, False, "no submission.zip and no files"),
+  "no output dir (deliverables elsewhere): no false alarm": (None, False, "CHECK OK"),
+  "empty output folder: no false alarm": ({}, False, "CHECK OK"),
   "good json+csv": ({"a.json": b'{"x":1}', "b.csv": b"a,b\n1,2\n"}, True, "CHECK OK"),
   "bad json": ({"a.json": b"{oops"}, True, "not valid JSON"),
   "zero byte file": ({"a.csv": b""}, False, "is empty"),
