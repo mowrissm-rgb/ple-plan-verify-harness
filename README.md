@@ -12,7 +12,7 @@ Run `diff -u <kit>/sample_submissions/plan-verify/serve.py serve.py` for the exa
 |---|---|---|
 | Model failover pool (`FREE_MODELS`), with per-day, per-minute and busy cooldowns | off (one model) | off |
 | Per-task call budget (`CALL_BUDGET`) and reserved calls for a register step (`REGISTER_STEP`) | off | off |
-| Pre-finish check (`PREFINISH_CHECK`): opens every file in `output/` and allows one repair round if one is empty, unreadable or missing | off | **on** |
+| Pre-finish check (`PREFINISH_CHECK`): snapshots the deliverable folders at the start, then opens only the files the agent created or changed and allows one repair round if one is empty or unreadable; a missing or unchanged folder is never a problem | off | **on** |
 | `MAX_FIX_ROUNDS` and `SDK_RETRIES` read from the environment | 2 and 5, as in the sample | 2 and 5 |
 
 With one model the harness behaves as the sample does. Offline tests of that, of the pool and of both new steps are in

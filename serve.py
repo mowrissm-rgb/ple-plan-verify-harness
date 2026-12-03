@@ -83,8 +83,10 @@ CHECK_SHARE = 0.25
 MIN_STEP_SEC = 120
 MAX_FIX_ROUNDS = int(os.environ.get("MAX_FIX_ROUNDS", "2"))
 # PREFINISH_CHECK=1: after the worker finishes, a script (no model call) opens
-# every file in output/ and the worker gets one more round if one is empty,
-# unreadable or missing. It needs at least PREFINISH_MIN_CALLS calls left.
+# the deliverable files the agent created or changed (output/, submission/ and
+# /app/output folders, snapshotted at the start) and the worker gets one more
+# round if one is empty or unreadable. A missing or unchanged folder is never a
+# problem. It needs at least PREFINISH_MIN_CALLS calls left.
 PREFINISH_CHECK = os.environ.get("PREFINISH_CHECK", "0") == "1"
 PREFINISH_MIN_CALLS = 4
 PREFINISH_REPAIR_CALLS = 6
@@ -109,35 +111,46 @@ REGISTER_PROMPT = (
 )
 # A plain string literal on purpose: the offline tests read it with ast.
 CHECK_SCRIPT = r'''
+#!/usr/bin/env python3
+"""Pre-finish deliverable check, run inside the task container (no model call).
+
+Usage:
+  python3 prefinish_check.py <workdir> --snapshot <file>   record the deliverable files present before the agent starts
+  python3 prefinish_check.py <workdir> [--baseline <file>] check the files created or changed since the snapshot
+
+Deliverable places (tasks differ): <workdir>/output, <workdir>/*/output, <workdir>/*/submission, /app/output and
+/app/files/*/submission. Only files the agent created or changed are checked, so untouched templates never count. A
+missing folder or an unchanged folder is NOT a problem (the task may keep deliverables elsewhere). Problems are
+files that are empty, unreadable, invalid JSON, not a real PDF, plain text with an Office extension, Office documents
+without text, or workbooks with an empty named sheet. Placeholder text is only a warning. Prints "PROBLEMS:" lines
+or "CHECK OK".
+"""
 import glob, io, json, os, re, sys, zipfile
 
-root = sys.argv[1]
-# the task's folder sits one level below the working directory, with its own output/
-outs = [d for d in [os.path.join(root, "output")] + sorted(glob.glob(os.path.join(root, "*", "output"))) if os.path.isdir(d)]
-problems, warnings, files = [], [], {}
-for out in outs:
-    tag = os.path.relpath(out, root)
-    zp = os.path.join(out, "submission.zip")
-    if os.path.isfile(zp):
-        try:
-            z = zipfile.ZipFile(zp)
-            bad = z.testzip()
-            if bad:
-                problems.append(tag + "/submission.zip is damaged at " + bad)
-            for n in z.namelist():
-                if not n.endswith("/"):
-                    files[n] = z.read(n)
-        except Exception as e:
-            problems.append(tag + "/submission.zip cannot be opened: " + str(e)[:100])
-    else:
-        for d, _, fs in os.walk(out):
+
+def roots(workdir):
+    pats = [os.path.join(workdir, "output"), os.path.join(workdir, "*", "output"), os.path.join(workdir, "*", "submission"),
+            "/app/output", "/app/files/*/submission"]
+    seen = []
+    for p in pats:
+        for d in sorted(glob.glob(p)):
+            if os.path.isdir(d) and d not in seen:
+                seen.append(d)
+    return seen
+
+
+def listing(workdir):
+    out = {}
+    for root in roots(workdir):
+        for d, _, fs in os.walk(root):
             for f in fs:
                 p = os.path.join(d, f)
-                files[os.path.relpath(p, out)] = open(p, "rb").read()
-if not outs:
-    problems.append("no output/ folder found next to the task files")
-elif not files and not problems:
-    problems.append("output/ has no submission.zip and no files")
+                try:
+                    st = os.stat(p)
+                except OSError:
+                    continue
+                out[p] = (st.st_size, int(st.st_mtime_ns))
+    return out
 
 
 def kind(data):
@@ -147,17 +160,17 @@ def kind(data):
     return "binary data"
 
 
-for name, data in sorted(files.items()):
+def check_file(name, data, problems, warnings):
     low = name.lower()
     if os.path.basename(low).startswith("."):
-        continue  # .keep and similar markers are meant to be empty
+        return  # .keep and similar markers are meant to be empty
     if len(data) == 0:
         problems.append(name + " is empty (0 bytes)")
-        continue
+        return
     if low.endswith((".docx", ".xlsx", ".pptx")):
         if not zipfile.is_zipfile(io.BytesIO(data)):
             problems.append(name + " is not a valid Office file; it is " + kind(data) + " with an Office extension, so it cannot be opened")
-            continue
+            return
         try:
             if low.endswith(".docx"):
                 import xml.etree.ElementTree as ET
@@ -165,6 +178,9 @@ for name, data in sorted(files.items()):
                 text = "".join(ET.fromstring(body).itertext()).strip()
                 if not text:
                     problems.append(name + " opens but has no text")
+                hits = re.findall(r"TODO|TBD|PLACEHOLDER|lorem ipsum", text, re.I)
+                if hits:
+                    warnings.append(name + " contains placeholder text (" + str(len(hits)) + " times)")
             elif low.endswith(".xlsx"):
                 import openpyxl
                 wb = openpyxl.load_workbook(io.BytesIO(data))
@@ -192,15 +208,58 @@ for name, data in sorted(files.items()):
         if not data.startswith(b"%PDF"):
             problems.append(name + " is not a PDF file")
 
-print("files checked: " + str(len(files)))
-if problems:
-    print("PROBLEMS:")
-    for p in problems[:12]:
-        print("- " + p)
-for w in warnings[:5]:
-    print("warning: " + w)
-if not problems:
-    print("CHECK OK")
+
+def main(argv):
+    workdir = argv[1]
+    if "--snapshot" in argv:
+        path = argv[argv.index("--snapshot") + 1]
+        with open(path, "w") as f:
+            json.dump({p: list(v) for p, v in listing(workdir).items()}, f)
+        print("snapshot: " + str(len(listing(workdir))) + " files")
+        return
+    base = {}
+    if "--baseline" in argv:
+        try:
+            base = {p: tuple(v) for p, v in json.load(open(argv[argv.index("--baseline") + 1])).items()}
+        except (OSError, ValueError):
+            base = {}
+    now = listing(workdir)
+    changed = sorted(p for p, v in now.items() if base.get(p) != v)
+    problems, warnings, n = [], [], 0
+    for p in changed:
+        try:
+            data = open(p, "rb").read()
+        except OSError as e:
+            problems.append(p + " cannot be read: " + str(e)[:80])
+            continue
+        if p.lower().endswith(".zip"):
+            try:
+                z = zipfile.ZipFile(io.BytesIO(data))
+                bad = z.testzip()
+                if bad:
+                    problems.append(p + " is damaged at " + bad)
+                for m in z.namelist():
+                    if not m.endswith("/"):
+                        check_file(m, z.read(m), problems, warnings)
+                        n += 1
+            except Exception as e:
+                problems.append(p + " cannot be opened as a zip: " + str(e)[:100])
+        else:
+            check_file(os.path.relpath(p, workdir) if p.startswith(workdir) else p, data, problems, warnings)
+            n += 1
+    print("files checked: " + str(n) + " (new or changed in " + str(len(roots(workdir))) + " deliverable folders)")
+    if problems:
+        print("PROBLEMS:")
+        for p in problems[:12]:
+            print("- " + p)
+    for w in warnings[:5]:
+        print("warning: " + w)
+    if not problems:
+        print("CHECK OK")
+
+
+if __name__ == "__main__":
+    main(sys.argv)
 '''
 
 # --- Free-quota mode -------------------------------------------------------
@@ -736,12 +795,33 @@ async def agent(session, messages, tools, until, final=False, max_calls=0):
       )
 
 
-async def run_check(session):
-  """Runs `CHECK_SCRIPT` in the container and returns (found_problems, report)."""
+CHECK_PATH, BASELINE_PATH = "/tmp/prefinish_check.py", "/tmp/prefinish_base.json"
+
+
+async def snapshot_outputs(session):
+  """Records the deliverable files present before the run starts (never raises).
+
+  The check then looks only at files the agent created or changed, so untouched
+  templates never count, and a task that keeps its deliverables elsewhere never
+  raises a false alarm.
+  """
   try:
-    await session.write_file("/tmp/prefinish_check.py", CHECK_SCRIPT)
+    await session.write_file(CHECK_PATH, CHECK_SCRIPT)
+    await session.exec(
+        f"python3 {CHECK_PATH} {shlex.quote(session.workdir)} --snapshot"
+        f" {BASELINE_PATH}"
+    )
+  except taskbridge.TaskError as exc:
+    await session.log(f"prefinish snapshot failed: {exc}")
+
+
+async def run_check(session):
+  """Runs `CHECK_SCRIPT` on new or changed deliverables; returns (problems, report)."""
+  try:
+    await session.write_file(CHECK_PATH, CHECK_SCRIPT)
     result = await session.exec(
-        f"python3 /tmp/prefinish_check.py {shlex.quote(session.workdir)}"
+        f"python3 {CHECK_PATH} {shlex.quote(session.workdir)} --baseline"
+        f" {BASELINE_PATH}"
     )
   except taskbridge.TaskError as exc:
     return False, f"check could not run: {exc}"
@@ -750,7 +830,7 @@ async def run_check(session):
 
 
 async def prefinish(session, work, summary):
-  """Checks the files in output/ and gives the worker one round to repair them.
+  """Checks new or changed deliverables and gives the worker one repair round.
 
   Args:
     session: Active `taskbridge.Session` for the task.
@@ -770,8 +850,9 @@ async def prefinish(session, work, summary):
   work.append({
       "role": "user",
       "content": (
-          "An automatic check opened the files in output/ and found these"
-          f" problems:\n{report}\n\nFix every problem (for an Office file,"
+          "An automatic check opened the deliverable files you created or"
+          f" changed and found these problems:\n{report}\n\nFix every problem"
+          " (for an Office file,"
           " write it with the python-docx or openpyxl library, not as plain"
           " text), open each file again to check it, then reply with your"
           " updated summary."
@@ -808,6 +889,8 @@ async def solve(session):
   _calls = 0  # CALL_BUDGET counts per task
   _reserve = REGISTER_RESERVE if REGISTER_STEP and CALL_BUDGET else 0
   total = session.time_left()
+  if PREFINISH_CHECK:
+    await snapshot_outputs(session)
 
   def until(share):
     """Computes the remaining seconds when `share` of total task time is left.
