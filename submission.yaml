@@ -12,15 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: plan-verify
-model_api: google-cloud/claude-opus-5-5
-install: >-
-  uv venv --python 3.12 /opt/harness/venv
-  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+name: agy-neon-check
+# Gemini 4 Neon on agy is the best published hidden-set score per dollar (0.507, $10.13/task, ple-bench.com)
+model_api: google-cloud/gemini-4-neon
+install: bash {src}/install.sh
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  # Free-tier work-arounds (model failover pool, call budget, register step) are
-  # off by default and stay off here: one declared model, no call budget.
-  # PREFINISH_CHECK=1 opens every file in output/ after the worker finishes and
-  # allows one repair round if a file is empty, unreadable or missing.
+  AGY_EFFORT: "high"
+  # one repair run in the same conversation if a deliverable is empty, unreadable or missing (prefinish_check.py)
   PREFINISH_CHECK: "1"
