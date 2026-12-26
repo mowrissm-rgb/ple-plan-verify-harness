@@ -81,7 +81,7 @@ RESUME = (
     "Your previous run was interrupted. Continue the task where you left off."
 )
 # PREFINISH_CHECK=1: once agy has answered, prefinish_check.py (no model call)
-# opens every deliverable in output/; if one is empty, unreadable or missing,
+# opens the deliverables agy created or changed; if one is empty or unreadable,
 # agy gets one more run in the same conversation to repair it
 PREFINISH_CHECK = os.environ.get("PREFINISH_CHECK", "0") == "1"
 # a repair run starts only with at least this long to work before the stop

@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: agy-neon-check
-# Gemini 4 Neon on agy is the best published hidden-set score per dollar (0.507, $10.13/task, ple-bench.com)
-model_api: google-cloud/gemini-4-neon
+name: agy-argon-check
+# Argon is built into the pinned agy 1.4.10; Neon is not, and the kit README (2026-12-22) says it is rejected with HTTP 400
+model_api: google-cloud/gemini-4-argon
 install: bash {src}/install.sh
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   AGY_EFFORT: "high"
-  # one repair run in the same conversation if a deliverable is empty, unreadable or missing (prefinish_check.py)
+  # one repair run in the same conversation if a deliverable agy wrote is empty or unreadable (prefinish_check.py)
   PREFINISH_CHECK: "1"
